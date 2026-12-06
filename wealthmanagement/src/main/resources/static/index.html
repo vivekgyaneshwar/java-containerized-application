@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Northstar | Wealth management</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Northstar home">
+        <span class="brand-mark">N</span>
+        <span class="brand-name">northstar<span class="brand-dot">.</span><small>PRIVATE WEALTH</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-link" href="#clients"><span class="nav-icon">♙</span>Clients<span class="nav-count" id="nav-client-count">0</span></a>
+        <a class="nav-link" href="#portfolio"><span class="nav-icon">◷</span>Portfolio</a>
+        <a class="nav-link" href="#planning"><span class="nav-icon">⌁</span>Financial planning</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="advisor-card">
+          <div class="advisor-avatar">AM</div>
+          <div><strong>Alex Morgan</strong><span>Wealth advisor</span></div>
+          <span class="more-icon">···</span>
+        </div>
+        <div class="local-status"><span class="status-pulse"></span> Local workspace</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" aria-label="Notifications">♧</button><div class="top-avatar">AM</div></div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ADVISOR WORKSPACE</div>
+          <h1>Good morning, Alex<span class="heading-period">.</span></h1>
+          <p class="page-subtitle">A clear view of your relationships and their financial picture.</p>
+        </div>
+        <button class="button button-primary" id="add-client-button"><span class="button-plus">＋</span> Add a client</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Portfolio summary">
+        <article class="stat-card assets-card">
+          <div class="stat-top"><span class="stat-label">TOTAL ASSETS UNDER CARE</span><span class="stat-icon green-icon">↗</span></div>
+          <div class="stat-value" id="total-assets">$0</div>
+          <div class="stat-foot"><span class="stat-foot-note">Across all client relationships</span></div>
+          <div class="sparkline" aria-hidden="true"><svg viewBox="0 0 220 38" preserveAspectRatio="none"><path d="M0 29 C18 26 20 31 37 22 S58 27 72 17 S96 21 112 13 S136 19 152 8 S177 15 190 6 S208 9 220 2" fill="none" stroke="#92aa89" stroke-width="2"/><path d="M0 29 C18 26 20 31 37 22 S58 27 72 17 S96 21 112 13 S136 19 152 8 S177 15 190 6 S208 9 220 2 L220 38 L0 38Z" fill="url(#fade)"/><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dce8d5" stop-opacity=".55"/><stop offset="1" stop-color="#dce8d5" stop-opacity="0"/></linearGradient></defs></svg></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">CLIENT RELATIONSHIPS</span><span class="stat-icon">♙</span></div>
+          <div class="stat-value" id="total-clients">0</div>
+          <div class="stat-foot"><span class="stat-foot-note">Across your entire client book</span></div>
+          <div class="stat-bottom-rule"><span style="width: 58%"></span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">WEIGHTED YTD RETURN</span><span class="stat-icon">⌁</span></div>
+          <div class="stat-value" id="weighted-return">0.00%</div>
+          <div class="stat-foot"><span class="stat-foot-note">Weighted by assets under care</span></div>
+          <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="stat-card review-card">
+          <div class="stat-top"><span class="stat-label">UPCOMING REVIEWS</span><span class="stat-icon amber-icon">◷</span></div>
+          <div class="stat-value" id="reviews-due">0</div>
+          <div class="stat-foot"><span class="stat-foot-note">Overdue or due in the next 30 days</span></div>
+          <div class="review-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel clients-panel" id="clients">
+          <div class="panel-heading">
+            <div><div class="panel-kicker">YOUR BOOK</div><h2>Client relationships <span class="heading-count" id="clients-heading-count">0</span></h2></div>
+            <button class="text-button" id="view-all-button">View all <span>→</span></button>
+          </div>
+          <div class="table-toolbar">
+            <label class="search-box"><span>⌕</span><input id="client-search" type="search" placeholder="Search clients..." aria-label="Search clients"></label>
+            <button class="filter-button" id="status-filter-button">All clients <span>⌄</span></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>CLIENT</th><th>RISK PROFILE</th><th>ASSETS UNDER CARE</th><th>YTD RETURN</th><th>NEXT REVIEW</th><th></th></tr></thead>
+              <tbody id="client-rows"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-icon">♙</div>
+              <h3>Your client book starts here</h3>
+              <p>Add a client to begin organizing relationships and tracking portfolio summaries.</p>
+              <button class="button button-secondary" id="empty-add-button">＋ Add your first client</button>
+            </div>
+            <div class="error-state" id="error-state" hidden>
+              <strong>Couldn’t load your workspace</strong>
+              <span id="error-message">Check that MongoDB is running and try again.</span>
+              <button class="text-button" id="retry-button">Try again →</button>
+            </div>
+          </div>
+          <div class="table-footer"><span id="table-count">Showing 0 clients</span><span class="secure-note"><i></i> Your data stays on this device</span></div>
+        </article>
+
+        <aside class="side-panels">
+          <article class="panel allocation-panel" id="portfolio">
+            <div class="panel-heading compact-heading"><div><div class="panel-kicker">PORTFOLIO SNAPSHOT</div><h2>At a glance</h2></div><button class="more-button" aria-label="More portfolio options">···</button></div>
+            <div class="allocation-graphic"><div class="donut"><div class="donut-center"><strong id="allocation-client-count">0</strong><span>CLIENTS</span></div></div></div>
+            <div class="allocation-legend"><div><span class="legend-dot equity-dot"></span><span>Growth</span><strong id="growth-count">0</strong></div><div><span class="legend-dot moderate-dot"></span><span>Moderate</span><strong id="moderate-count">0</strong></div><div><span class="legend-dot conservative-dot"></span><span>Conservative</span><strong id="conservative-count">0</strong></div></div>
+            <div class="panel-note">Risk profile mix across your client book.</div>
+          </article>
+          <article class="panel focus-panel" id="planning">
+            <div class="focus-icon">✳</div>
+            <div class="panel-kicker">A MOMENT TO FOCUS</div>
+            <h2>Relationships first.</h2>
+            <p>Great advice starts with a clear picture. Keep client details and review dates close at hand.</p>
+            <button class="focus-link" id="focus-add-button">Add a relationship <span>↗</span></button>
+            <div class="focus-decoration"></div>
+          </article>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>Northstar <span class="footer-dot">•</span> Advisor workspace</span><span>Local prototype · Not for investment advice</span></footer>
+    </main>
+  </div>
+
+  <dialog class="client-dialog" id="client-dialog" aria-labelledby="dialog-title">
+    <form id="client-form">
+      <div class="dialog-heading"><div><div class="panel-kicker">CLIENT RELATIONSHIP</div><h2 id="dialog-title">Add a client</h2></div><button class="dialog-close" type="button" id="close-dialog" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="form-field full-field">Full name<input name="name" required maxlength="120" placeholder="e.g. Jordan Lee"></label>
+        <label class="form-field">Email address<input name="email" type="email" required maxlength="254" placeholder="jordan@example.com"></label>
+        <label class="form-field">Phone <span class="optional">(optional)</span><input name="phone" maxlength="40" placeholder="+1 (555) 000-0000"></label>
+        <label class="form-field">Assets under care (USD)<input name="totalAssets" type="number" min="0" step="0.01" required placeholder="2500000"></label>
+        <label class="form-field">YTD return (%)<input name="ytdReturn" type="number" step="0.01" required placeholder="4.25"></label>
+        <label class="form-field">Risk profile<select name="riskProfile" required><option value="MODERATE">Moderate</option><option value="CONSERVATIVE">Conservative</option><option value="GROWTH">Growth</option></select></label>
+        <label class="form-field">Relationship status<select name="status" required><option value="ACTIVE">Active</option><option value="ONBOARDING">Onboarding</option><option value="REVIEW">In review</option></select></label>
+        <label class="form-field full-field">Next review date <span class="optional">(optional)</span><input name="nextReview" type="date"></label>
+      </div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" id="cancel-dialog">Cancel</button><button class="button button-primary" type="submit" id="save-client-button">Save client</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
