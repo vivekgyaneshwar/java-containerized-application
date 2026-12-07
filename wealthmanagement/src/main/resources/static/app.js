@@ -11,6 +11,18 @@ const formError = document.querySelector("#form-error");
 let clients = [];
 let statusFilter = "ALL";
 
+function csrfHeaders() {
+  const cookie = document.cookie.split("; ").find((item) => item.startsWith("XSRF-TOKEN="));
+  if (!cookie) throw new Error("Security token is missing. Reload the page and try again.");
+  return { "X-XSRF-TOKEN": decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) };
+}
+
+function redirectToLoginIfUnauthorized(response) {
+  if (response.status !== 401) return false;
+  window.location.assign("/login");
+  return true;
+}
+
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
@@ -84,6 +96,7 @@ async function loadWorkspace() {
   document.querySelector("#error-state").hidden = true;
   try {
     const response = await fetch("/api/dashboard");
+    if (redirectToLoginIfUnauthorized(response)) return;
     if (!response.ok) throw new Error(`Request failed (${response.status})`);
     const summary = await response.json();
     clients = summary.clients;
@@ -110,6 +123,15 @@ for (const id of ["add-client-button", "empty-add-button", "focus-add-button"]) 
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#cancel-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#retry-button").addEventListener("click", loadWorkspace);
+document.querySelector("#logout-button").addEventListener("click", async () => {
+  try {
+    const response = await fetch("/logout", { method: "POST", headers: csrfHeaders() });
+    if (!response.ok) throw new Error(`Could not sign out (${response.status})`);
+    window.location.assign("/login");
+  } catch (error) {
+    window.alert(error.message);
+  }
+});
 document.querySelector("#client-search").addEventListener("input", renderClients);
 document.querySelector("#view-all-button").addEventListener("click", () => {
   statusFilter = "ALL";
@@ -130,7 +152,11 @@ rows.addEventListener("click", async (event) => {
   const client = clients.find((item) => item.id === button.dataset.delete);
   if (!client || !window.confirm(`Remove ${client.name} from this workspace?`)) return;
   try {
-    const response = await fetch(`/api/clients/${encodeURIComponent(client.id)}`, { method: "DELETE" });
+    const response = await fetch(`/api/clients/${encodeURIComponent(client.id)}`, {
+      method: "DELETE",
+      headers: csrfHeaders(),
+    });
+    if (redirectToLoginIfUnauthorized(response)) return;
     if (!response.ok) throw new Error(`Could not remove client (${response.status})`);
     await loadWorkspace();
   } catch (error) {
@@ -148,9 +174,10 @@ form.addEventListener("submit", async (event) => {
   try {
     const response = await fetch("/api/clients", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...csrfHeaders() },
       body: JSON.stringify(data),
     });
+    if (redirectToLoginIfUnauthorized(response)) return;
     if (!response.ok) {
       const body = await response.json();
       throw new Error(body.error || `Could not save client (${response.status})`);
