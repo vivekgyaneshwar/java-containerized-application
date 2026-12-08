@@ -2,7 +2,6 @@ package wealthmanagement.security;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -18,8 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,10 +26,7 @@ import org.springframework.test.web.servlet.MvcResult;
 @Import(SecurityConfiguration.class)
 @TestPropertySource(properties = {
         "wealthmanagement.security.username=advisor",
-        "wealthmanagement.security.password=test-password-123",
-        "wealthmanagement.security.jwt.issuer-uri=https://issuer.example.test",
-        "wealthmanagement.security.jwt.audience=wealthmanagement-api",
-        "wealthmanagement.security.jwt.required-scope=wealth.api"
+        "wealthmanagement.security.password=test-password-123"
 })
 class SecurityConfigurationTest {
 
@@ -58,9 +52,6 @@ class SecurityConfigurationTest {
     @MockitoBean
     private DashboardService dashboardService;
 
-    @MockitoBean
-    private JwtDecoder jwtDecoder;
-
     @Test
     void apiRequiresAnAuthenticatedAdvisor() throws Exception {
         mockMvc.perform(get("/api/clients"))
@@ -77,28 +68,10 @@ class SecurityConfigurationTest {
     }
 
     @Test
-    void jwtWithRequiredScopeCanAccessApi() throws Exception {
-        when(clientService.findAll()).thenReturn(List.of());
-
+    void bearerTokenDoesNotAuthenticateApiRequests() throws Exception {
         mockMvc.perform(get("/api/clients")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_wealth.api"))))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void jwtWithoutRequiredScopeIsForbidden() throws Exception {
-        mockMvc.perform(get("/api/clients")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_other"))))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void bearerTokenMutationDoesNotRequireSessionCsrfToken() throws Exception {
-        mockMvc.perform(post("/api/clients")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_wealth.api")))
-                        .contentType("application/json")
-                        .content(VALID_CLIENT_JSON))
-                .andExpect(status().isCreated());
+                        .header("Authorization", "Bearer not-a-validated-token"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
