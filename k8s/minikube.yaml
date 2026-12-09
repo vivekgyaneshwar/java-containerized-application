@@ -1,0 +1,147 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wealth-management
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-data
+  namespace: wealth-management
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+  namespace: wealth-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:8
+          ports:
+            - name: mongodb
+              containerPort: 27017
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
+      volumes:
+        - name: mongodb-data
+          persistentVolumeClaim:
+            claimName: mongodb-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: wealth-management
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: 27017
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wealth-management-app
+  namespace: wealth-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wealth-management-app
+  template:
+    metadata:
+      labels:
+        app: wealth-management-app
+    spec:
+      containers:
+        - name: app
+          image: wealth-management:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: WEALTH_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: wealth-management-credentials
+                  key: username
+            - name: WEALTH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wealth-management-credentials
+                  key: password
+            - name: MONGODB_URI
+              value: mongodb://mongodb:27017/wealth_management
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wealth-management-app
+  namespace: wealth-management
+spec:
+  type: NodePort
+  selector:
+    app: wealth-management-app
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30080
